@@ -1,0 +1,2566 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Acenixy POS — Live Demo</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.47.0/tabler-icons.min.css"
+    />
+    <style>
+      :root {
+        --bg: #0f0f11;
+        --bg2: #16161a;
+        --bg3: #1d1d23;
+        --bg4: #252530;
+        --border: rgba(255, 255, 255, 0.07);
+        --border2: rgba(255, 255, 255, 0.12);
+        --text: #f0f0f4;
+        --text2: #9090a0;
+        --text3: #55556a;
+        --accent: #7c6dfa;
+        --accent2: #9d91fb;
+        --accent-bg: rgba(124, 109, 250, 0.12);
+        --green: #22c55e;
+        --green-bg: rgba(34, 197, 94, 0.1);
+        --amber: #f59e0b;
+        --amber-bg: rgba(245, 158, 11, 0.1);
+        --red: #ef4444;
+        --red-bg: rgba(239, 68, 68, 0.1);
+        --mpesa: #00a650;
+        --mpesa-bg: rgba(0, 166, 80, 0.12);
+        --radius: 10px;
+        --radius-sm: 6px;
+        --radius-lg: 14px;
+        --font: "DM Sans", sans-serif;
+        --mono: "DM Mono", monospace;
+      }
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      html,
+      body {
+        height: 100%;
+        overflow: hidden;
+        background: var(--bg);
+        color: var(--text);
+        font-family: var(--font);
+        font-size: 14px;
+      }
+
+      /* LAYOUT */
+      .app {
+        display: flex;
+        height: 100vh;
+      }
+      .sidebar {
+        width: 220px;
+        background: var(--bg2);
+        border-right: 1px solid var(--border);
+        display: flex;
+        flex-direction: column;
+        flex-shrink: 0;
+      }
+      .main {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+      }
+      .topbar {
+        height: 56px;
+        background: var(--bg2);
+        border-bottom: 1px solid var(--border);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0 20px;
+        flex-shrink: 0;
+      }
+      .content {
+        flex: 1;
+        overflow-y: auto;
+        padding: 20px;
+      }
+      .content::-webkit-scrollbar {
+        width: 4px;
+      }
+      .content::-webkit-scrollbar-track {
+        background: transparent;
+      }
+      .content::-webkit-scrollbar-thumb {
+        background: var(--bg4);
+        border-radius: 4px;
+      }
+
+      /* SIDEBAR */
+      .logo {
+        padding: 18px 16px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        border-bottom: 1px solid var(--border);
+      }
+      .logo-mark {
+        width: 32px;
+        height: 32px;
+        background: var(--accent);
+        border-radius: 8px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+      }
+      .logo-mark i {
+        color: #fff;
+        font-size: 17px;
+      }
+      .logo-name {
+        font-size: 15px;
+        font-weight: 600;
+        color: var(--text);
+      }
+      .logo-tag {
+        font-size: 10px;
+        color: var(--text3);
+        letter-spacing: 0.5px;
+      }
+      .nav-group-label {
+        font-size: 10px;
+        color: var(--text3);
+        text-transform: uppercase;
+        letter-spacing: 0.8px;
+        padding: 16px 16px 6px;
+      }
+      .nav-item {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 9px 16px;
+        cursor: pointer;
+        font-size: 13px;
+        color: var(--text2);
+        border-left: 2px solid transparent;
+        transition: all 0.15s;
+      }
+      .nav-item:hover {
+        color: var(--text);
+        background: var(--bg3);
+      }
+      .nav-item.active {
+        color: var(--accent2);
+        border-left-color: var(--accent);
+        background: var(--accent-bg);
+        font-weight: 500;
+      }
+      .nav-item i {
+        font-size: 16px;
+      }
+      .sidebar-footer {
+        margin-top: auto;
+        padding: 12px 16px;
+        border-top: 1px solid var(--border);
+      }
+      .branch-select {
+        width: 100%;
+        background: var(--bg3);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-sm);
+        padding: 6px 10px;
+        color: var(--text);
+        font-family: var(--font);
+        font-size: 12px;
+        cursor: pointer;
+        outline: none;
+      }
+      .branch-select option {
+        background: var(--bg3);
+      }
+      .shift-info {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-top: 8px;
+      }
+      .shift-dot {
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: var(--green);
+        box-shadow: 0 0 6px var(--green);
+      }
+      .shift-text {
+        font-size: 11px;
+        color: var(--text3);
+      }
+
+      /* TOPBAR */
+      .topbar-left {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .topbar-title {
+        font-size: 15px;
+        font-weight: 500;
+      }
+      .topbar-right {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      .pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        padding: 4px 10px;
+        border-radius: 20px;
+        font-size: 11px;
+        font-weight: 500;
+      }
+      .pill-green {
+        background: var(--green-bg);
+        color: var(--green);
+      }
+      .pill-accent {
+        background: var(--accent-bg);
+        color: var(--accent2);
+      }
+      .pill-mpesa {
+        background: var(--mpesa-bg);
+        color: var(--mpesa);
+      }
+      .avatar {
+        width: 30px;
+        height: 30px;
+        border-radius: 50%;
+        background: var(--accent-bg);
+        border: 1px solid var(--accent);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 11px;
+        font-weight: 600;
+        color: var(--accent2);
+        cursor: pointer;
+      }
+
+      /* PANELS */
+      .panel {
+        display: none;
+      }
+      .panel.active {
+        display: block;
+      }
+
+      /* CARDS & COMPONENTS */
+      .card {
+        background: var(--bg2);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-lg);
+        padding: 16px;
+      }
+      .card-sm {
+        padding: 12px;
+      }
+      .section-title {
+        font-size: 13px;
+        font-weight: 500;
+        color: var(--text2);
+        margin-bottom: 14px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+
+      /* CHECKOUT */
+      .checkout-grid {
+        display: grid;
+        grid-template-columns: 1fr 310px;
+        gap: 16px;
+        height: calc(100vh - 96px);
+      }
+      .products-side {
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+      }
+      .cart-side {
+        display: flex;
+        flex-direction: column;
+        background: var(--bg2);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-lg);
+        overflow: hidden;
+      }
+      .search-bar {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        background: var(--bg3);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        padding: 8px 12px;
+        margin-bottom: 12px;
+      }
+      .search-bar input {
+        flex: 1;
+        background: transparent;
+        border: none;
+        color: var(--text);
+        font-family: var(--font);
+        font-size: 13px;
+        outline: none;
+      }
+      .search-bar input::placeholder {
+        color: var(--text3);
+      }
+      .search-bar i {
+        color: var(--text3);
+        font-size: 15px;
+      }
+      .cat-tabs {
+        display: flex;
+        gap: 6px;
+        margin-bottom: 14px;
+        overflow-x: auto;
+        padding-bottom: 2px;
+      }
+      .cat-tabs::-webkit-scrollbar {
+        display: none;
+      }
+      .cat-tab {
+        padding: 5px 14px;
+        border-radius: 20px;
+        border: 1px solid var(--border2);
+        font-size: 12px;
+        cursor: pointer;
+        background: transparent;
+        color: var(--text2);
+        white-space: nowrap;
+        transition: all 0.15s;
+        font-family: var(--font);
+      }
+      .cat-tab:hover {
+        background: var(--bg4);
+        color: var(--text);
+      }
+      .cat-tab.active {
+        background: var(--accent);
+        border-color: var(--accent);
+        color: #fff;
+      }
+      .products-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+        gap: 8px;
+        overflow-y: auto;
+        padding-right: 2px;
+        flex: 1;
+        align-content: start;
+      }
+      .products-grid::-webkit-scrollbar {
+        width: 3px;
+      }
+      .products-grid::-webkit-scrollbar-thumb {
+        background: var(--bg4);
+        border-radius: 3px;
+      }
+      .prod-card {
+        background: var(--bg3);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        padding: 12px 10px;
+        cursor: pointer;
+        transition: all 0.15s;
+        text-align: center;
+        position: relative;
+      }
+      .prod-card:hover {
+        border-color: var(--accent);
+        background: var(--accent-bg);
+        transform: translateY(-1px);
+      }
+      .prod-card:active {
+        transform: scale(0.97);
+      }
+      .prod-emoji {
+        font-size: 24px;
+        margin-bottom: 6px;
+      }
+      .prod-name {
+        font-size: 11px;
+        color: var(--text);
+        font-weight: 500;
+        line-height: 1.3;
+      }
+      .prod-price {
+        font-size: 12px;
+        color: var(--accent2);
+        font-weight: 600;
+        margin-top: 3px;
+        font-family: var(--mono);
+      }
+      .prod-stock {
+        font-size: 10px;
+        color: var(--text3);
+        margin-top: 2px;
+      }
+      .low-stock-badge {
+        position: absolute;
+        top: 6px;
+        right: 6px;
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: var(--amber);
+      }
+
+      /* CART */
+      .cart-header {
+        padding: 12px 14px;
+        border-bottom: 1px solid var(--border);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+      .cart-title {
+        font-size: 13px;
+        font-weight: 500;
+      }
+      .cart-body {
+        flex: 1;
+        overflow-y: auto;
+        padding: 10px;
+      }
+      .cart-body::-webkit-scrollbar {
+        width: 3px;
+      }
+      .cart-body::-webkit-scrollbar-thumb {
+        background: var(--bg4);
+        border-radius: 3px;
+      }
+      .cart-empty {
+        text-align: center;
+        padding: 32px 16px;
+        color: var(--text3);
+        font-size: 13px;
+      }
+      .cart-empty i {
+        font-size: 32px;
+        display: block;
+        margin-bottom: 8px;
+        opacity: 0.4;
+      }
+      .cart-item {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 7px 4px;
+        border-bottom: 1px solid var(--border);
+      }
+      .ci-name {
+        flex: 1;
+        font-size: 12px;
+        color: var(--text);
+        line-height: 1.3;
+      }
+      .ci-emoji {
+        font-size: 14px;
+      }
+      .qty-btn {
+        width: 22px;
+        height: 22px;
+        border-radius: 5px;
+        border: 1px solid var(--border2);
+        background: var(--bg4);
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 13px;
+        color: var(--text);
+        transition: all 0.1s;
+      }
+      .qty-btn:hover {
+        background: var(--accent);
+        border-color: var(--accent);
+      }
+      .qty-num {
+        font-size: 13px;
+        font-weight: 600;
+        min-width: 18px;
+        text-align: center;
+        color: var(--text);
+        font-family: var(--mono);
+      }
+      .ci-price {
+        font-size: 12px;
+        font-weight: 500;
+        color: var(--text);
+        min-width: 58px;
+        text-align: right;
+        font-family: var(--mono);
+      }
+      .cart-footer {
+        padding: 12px 14px;
+        border-top: 1px solid var(--border);
+      }
+      .loyalty-bar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        background: var(--accent-bg);
+        border: 1px solid rgba(124, 109, 250, 0.2);
+        border-radius: var(--radius-sm);
+        padding: 7px 10px;
+        margin-bottom: 10px;
+      }
+      .loyalty-info {
+        font-size: 12px;
+        color: var(--accent2);
+        display: flex;
+        align-items: center;
+        gap: 5px;
+      }
+      .loyalty-pts {
+        font-size: 12px;
+        font-weight: 600;
+        color: var(--accent2);
+        font-family: var(--mono);
+      }
+      .totals-row {
+        display: flex;
+        justify-content: space-between;
+        font-size: 12px;
+        color: var(--text2);
+        margin-bottom: 5px;
+      }
+      .totals-row.discount {
+        color: var(--green);
+      }
+      .totals-total {
+        display: flex;
+        justify-content: space-between;
+        font-size: 15px;
+        font-weight: 600;
+        color: var(--text);
+        margin: 10px 0 12px;
+        padding-top: 8px;
+        border-top: 1px solid var(--border);
+      }
+      .totals-total span:last-child {
+        font-family: var(--mono);
+      }
+      .pay-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 7px;
+      }
+      .pay-btn {
+        padding: 9px;
+        border-radius: var(--radius-sm);
+        border: 1px solid var(--border2);
+        cursor: pointer;
+        font-size: 12px;
+        font-weight: 500;
+        background: var(--bg3);
+        color: var(--text);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        transition: all 0.15s;
+        font-family: var(--font);
+      }
+      .pay-btn:hover {
+        background: var(--bg4);
+        border-color: var(--border2);
+      }
+      .pay-btn.mpesa {
+        background: var(--mpesa);
+        border-color: var(--mpesa);
+        color: #fff;
+      }
+      .pay-btn.mpesa:hover {
+        background: #008f45;
+      }
+      .pay-btn i {
+        font-size: 15px;
+      }
+
+      /* METRICS */
+      .metrics-row {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 12px;
+        margin-bottom: 18px;
+      }
+      .metric {
+        background: var(--bg2);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-lg);
+        padding: 16px;
+      }
+      .metric-label {
+        font-size: 11px;
+        color: var(--text3);
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        margin-bottom: 6px;
+      }
+      .metric-value {
+        font-size: 22px;
+        font-weight: 600;
+        color: var(--text);
+        font-family: var(--mono);
+      }
+      .metric-change {
+        font-size: 11px;
+        margin-top: 4px;
+        display: flex;
+        align-items: center;
+        gap: 3px;
+      }
+      .metric-up {
+        color: var(--green);
+      }
+      .metric-down {
+        color: var(--amber);
+      }
+      .charts-row {
+        display: grid;
+        grid-template-columns: 1.6fr 1fr;
+        gap: 14px;
+      }
+      .chart-card {
+        background: var(--bg2);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-lg);
+        padding: 16px;
+      }
+      .chart-title {
+        font-size: 13px;
+        font-weight: 500;
+        color: var(--text);
+        margin-bottom: 14px;
+      }
+      .legend-row {
+        display: flex;
+        gap: 14px;
+        margin-bottom: 10px;
+        flex-wrap: wrap;
+      }
+      .legend-item {
+        display: flex;
+        align-items: center;
+        gap: 5px;
+        font-size: 11px;
+        color: var(--text2);
+      }
+      .legend-dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 2px;
+        flex-shrink: 0;
+      }
+
+      /* INVENTORY */
+      .inv-toolbar {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 16px;
+      }
+      .btn-primary {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 8px 16px;
+        background: var(--accent);
+        border: none;
+        border-radius: var(--radius-sm);
+        color: #fff;
+        font-family: var(--font);
+        font-size: 13px;
+        font-weight: 500;
+        cursor: pointer;
+        transition: all 0.15s;
+        flex-shrink: 0;
+      }
+      .btn-primary:hover {
+        background: #6b5de6;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 13px;
+      }
+      th {
+        text-align: left;
+        padding: 9px 12px;
+        color: var(--text3);
+        border-bottom: 1px solid var(--border);
+        font-size: 11px;
+        text-transform: uppercase;
+        letter-spacing: 0.4px;
+        font-weight: 500;
+      }
+      td {
+        padding: 10px 12px;
+        border-bottom: 1px solid var(--border);
+        color: var(--text);
+      }
+      tr:hover td {
+        background: var(--bg3);
+      }
+      .status-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        padding: 3px 9px;
+        border-radius: 20px;
+        font-size: 11px;
+        font-weight: 500;
+      }
+      .pill-in {
+        background: var(--green-bg);
+        color: var(--green);
+      }
+      .pill-low {
+        background: var(--amber-bg);
+        color: var(--amber);
+      }
+      .pill-crit {
+        background: var(--red-bg);
+        color: var(--red);
+      }
+
+      /* EMPLOYEES */
+      .emp-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+        gap: 12px;
+      }
+      .emp-card {
+        background: var(--bg2);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-lg);
+        padding: 16px;
+      }
+      .emp-avatar {
+        width: 42px;
+        height: 42px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 14px;
+        font-weight: 600;
+        margin-bottom: 10px;
+      }
+      .emp-name {
+        font-size: 14px;
+        font-weight: 500;
+        color: var(--text);
+      }
+      .emp-role {
+        font-size: 11px;
+        color: var(--text3);
+        margin-bottom: 10px;
+      }
+      .emp-stats {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 6px;
+        margin-bottom: 10px;
+      }
+      .emp-stat {
+        font-size: 11px;
+        color: var(--text3);
+      }
+      .emp-stat strong {
+        display: block;
+        font-size: 14px;
+        font-weight: 600;
+        color: var(--text);
+        font-family: var(--mono);
+      }
+      .shift-bar {
+        height: 3px;
+        background: var(--bg4);
+        border-radius: 2px;
+        overflow: hidden;
+        margin-bottom: 8px;
+      }
+      .shift-fill {
+        height: 100%;
+        border-radius: 2px;
+        background: var(--accent);
+      }
+      .clock-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        padding: 3px 9px;
+        border-radius: 20px;
+        font-size: 11px;
+      }
+      .clock-in {
+        background: var(--green-bg);
+        color: var(--green);
+      }
+      .clock-out {
+        background: var(--bg4);
+        color: var(--text3);
+      }
+
+      /* LOYALTY */
+      .loyalty-search-row {
+        display: flex;
+        gap: 10px;
+        margin-bottom: 16px;
+      }
+      .loyalty-search-row input {
+        flex: 1;
+        background: var(--bg3);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        padding: 9px 14px;
+        color: var(--text);
+        font-family: var(--font);
+        font-size: 13px;
+        outline: none;
+        transition: border 0.15s;
+      }
+      .loyalty-search-row input:focus {
+        border-color: var(--accent);
+      }
+      .customers-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+        gap: 12px;
+      }
+      .cust-card {
+        background: var(--bg2);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-lg);
+        padding: 16px;
+      }
+      .cust-top {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 12px;
+      }
+      .cust-avatar {
+        width: 44px;
+        height: 44px;
+        border-radius: 50%;
+        background: var(--accent-bg);
+        border: 1px solid rgba(124, 109, 250, 0.25);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 14px;
+        font-weight: 600;
+        color: var(--accent2);
+        flex-shrink: 0;
+      }
+      .cust-name {
+        font-size: 14px;
+        font-weight: 500;
+        color: var(--text);
+      }
+      .cust-meta {
+        font-size: 11px;
+        color: var(--text3);
+        margin-top: 2px;
+      }
+      .cust-pts {
+        text-align: right;
+      }
+      .cust-pts-num {
+        font-size: 20px;
+        font-weight: 700;
+        color: var(--accent2);
+        font-family: var(--mono);
+      }
+      .cust-pts-label {
+        font-size: 10px;
+        color: var(--text3);
+      }
+      .pts-bar-wrap {
+        margin-bottom: 12px;
+      }
+      .pts-bar-labels {
+        display: flex;
+        justify-content: space-between;
+        font-size: 10px;
+        color: var(--text3);
+        margin-bottom: 4px;
+      }
+      .pts-bar {
+        height: 4px;
+        background: var(--bg4);
+        border-radius: 2px;
+        overflow: hidden;
+      }
+      .pts-bar-fill {
+        height: 100%;
+        border-radius: 2px;
+        background: var(--accent);
+      }
+      .rewards-row {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 6px;
+      }
+      .reward-tile {
+        background: var(--bg3);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-sm);
+        padding: 8px;
+        text-align: center;
+      }
+      .reward-pts {
+        font-size: 12px;
+        font-weight: 700;
+        color: var(--accent2);
+        font-family: var(--mono);
+      }
+      .reward-name {
+        font-size: 10px;
+        color: var(--text3);
+        margin-top: 2px;
+        line-height: 1.3;
+      }
+      .redeem-btn {
+        margin-top: 6px;
+        padding: 4px 10px;
+        border-radius: 20px;
+        border: 1px solid var(--accent);
+        background: transparent;
+        color: var(--accent2);
+        font-size: 10px;
+        cursor: pointer;
+        font-family: var(--font);
+        transition: all 0.15s;
+      }
+      .redeem-btn:hover:not(:disabled) {
+        background: var(--accent);
+        color: #fff;
+      }
+      .redeem-btn:disabled {
+        opacity: 0.3;
+        cursor: not-allowed;
+        border-color: var(--border);
+        color: var(--text3);
+      }
+
+      /* RECEIPT MODAL */
+      .modal-overlay {
+        position: fixed;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.7);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        z-index: 200;
+        backdrop-filter: blur(4px);
+      }
+      .receipt {
+        background: var(--bg2);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-lg);
+        width: 340px;
+        max-height: 90vh;
+        overflow-y: auto;
+      }
+      .receipt-header {
+        text-align: center;
+        padding: 20px;
+        border-bottom: 1px dashed var(--border2);
+      }
+      .receipt-logo {
+        font-size: 18px;
+        font-weight: 700;
+        color: var(--accent2);
+        letter-spacing: -0.5px;
+      }
+      .receipt-sub {
+        font-size: 11px;
+        color: var(--text3);
+        margin-top: 3px;
+      }
+      .receipt-meta {
+        font-size: 11px;
+        color: var(--text3);
+        margin-top: 8px;
+        font-family: var(--mono);
+      }
+      .receipt-body {
+        padding: 16px;
+      }
+      .receipt-item {
+        display: flex;
+        justify-content: space-between;
+        padding: 5px 0;
+        font-size: 13px;
+      }
+      .receipt-item span:last-child {
+        font-family: var(--mono);
+      }
+      .receipt-divider {
+        border: none;
+        border-top: 1px dashed var(--border2);
+        margin: 10px 0;
+      }
+      .receipt-total-row {
+        display: flex;
+        justify-content: space-between;
+        font-size: 13px;
+        color: var(--text2);
+        margin-bottom: 4px;
+      }
+      .receipt-grand {
+        display: flex;
+        justify-content: space-between;
+        font-size: 16px;
+        font-weight: 700;
+        margin: 8px 0;
+      }
+      .receipt-grand span:last-child {
+        font-family: var(--mono);
+        color: var(--accent2);
+      }
+      .receipt-payment {
+        background: var(--bg3);
+        border-radius: var(--radius-sm);
+        padding: 10px 14px;
+        margin: 12px 0;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        font-size: 12px;
+      }
+      .receipt-footer {
+        text-align: center;
+        padding: 14px;
+        border-top: 1px dashed var(--border2);
+        font-size: 11px;
+        color: var(--text3);
+        line-height: 1.6;
+      }
+      .receipt-actions {
+        display: flex;
+        gap: 8px;
+        padding: 14px;
+        border-top: 1px solid var(--border);
+      }
+      .btn-outline {
+        flex: 1;
+        padding: 9px;
+        border-radius: var(--radius-sm);
+        border: 1px solid var(--border2);
+        background: transparent;
+        color: var(--text);
+        font-family: var(--font);
+        font-size: 13px;
+        cursor: pointer;
+        transition: all 0.15s;
+      }
+      .btn-outline:hover {
+        background: var(--bg3);
+      }
+      .btn-accent {
+        flex: 1;
+        padding: 9px;
+        border-radius: var(--radius-sm);
+        border: 1px solid var(--accent);
+        background: var(--accent);
+        color: #fff;
+        font-family: var(--font);
+        font-size: 13px;
+        cursor: pointer;
+        font-weight: 500;
+        transition: all 0.15s;
+      }
+      .btn-accent:hover {
+        background: #6b5de6;
+      }
+
+      /* TOAST */
+      .toast {
+        position: fixed;
+        bottom: 24px;
+        right: 24px;
+        background: var(--bg2);
+        border: 1px solid var(--border2);
+        border-radius: var(--radius);
+        padding: 12px 18px;
+        font-size: 13px;
+        color: var(--text);
+        display: none;
+        align-items: center;
+        gap: 10px;
+        z-index: 300;
+        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+        animation: slideup 0.2s ease;
+      }
+      .toast i {
+        color: var(--green);
+        font-size: 16px;
+      }
+      .toast.err i {
+        color: var(--red);
+      }
+      @keyframes slideup {
+        from {
+          transform: translateY(8px);
+          opacity: 0;
+        }
+        to {
+          transform: translateY(0);
+          opacity: 1;
+        }
+      }
+
+      /* KRA COMPLIANCE */
+      .kra-stamp {
+        border: 1.5px solid rgba(34, 197, 94, 0.35);
+        border-radius: var(--radius-sm);
+        margin: 12px 0;
+        padding: 10px 12px;
+        background: rgba(34, 197, 94, 0.05);
+      }
+      .kra-stamp-title {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 8px;
+      }
+      .kra-logo {
+        font-size: 11px;
+        font-weight: 700;
+        color: var(--green);
+        letter-spacing: 0.5px;
+        display: flex;
+        align-items: center;
+        gap: 5px;
+      }
+      .kra-verified {
+        font-size: 10px;
+        color: var(--green);
+        background: rgba(34, 197, 94, 0.12);
+        padding: 2px 8px;
+        border-radius: 20px;
+        display: flex;
+        align-items: center;
+        gap: 3px;
+      }
+      .kra-rows {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 4px 12px;
+      }
+      .kra-row {
+        font-size: 10px;
+      }
+      .kra-row span {
+        color: var(--text3);
+        display: block;
+      }
+      .kra-row strong {
+        color: var(--text2);
+        font-weight: 500;
+        font-family: var(--mono);
+        font-size: 10px;
+        word-break: break-all;
+      }
+      .kra-qr {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-top: 10px;
+        padding-top: 8px;
+        border-top: 1px dashed rgba(34, 197, 94, 0.2);
+      }
+      .qr-box {
+        width: 52px;
+        height: 52px;
+        background: var(--bg4);
+        border-radius: 4px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+      }
+      .qr-box svg {
+        width: 44px;
+        height: 44px;
+      }
+      .kra-qr-info {
+        font-size: 10px;
+        color: var(--text3);
+        line-height: 1.6;
+      }
+      .kra-qr-info strong {
+        color: var(--text2);
+        display: block;
+        font-size: 11px;
+        margin-bottom: 2px;
+        font-weight: 500;
+      }
+      .kra-bar {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        padding: 5px 10px;
+        background: rgba(34, 197, 94, 0.08);
+        border-radius: 4px;
+        font-size: 11px;
+        color: var(--green);
+        border: 1px solid rgba(34, 197, 94, 0.2);
+      }
+      .etr-tag {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        padding: 3px 9px;
+        border-radius: 20px;
+        font-size: 11px;
+        font-weight: 500;
+        background: rgba(34, 197, 94, 0.1);
+        color: var(--green);
+        border: 1px solid rgba(34, 197, 94, 0.2);
+      }
+
+      /* SCROLLBAR */
+      ::-webkit-scrollbar {
+        width: 5px;
+        height: 5px;
+      }
+      ::-webkit-scrollbar-track {
+        background: transparent;
+      }
+      ::-webkit-scrollbar-thumb {
+        background: var(--bg4);
+        border-radius: 4px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="app">
+      <!-- SIDEBAR -->
+      <div class="sidebar">
+        <div class="logo">
+          <div class="logo-mark"><i class="ti ti-receipt-2"></i></div>
+          <div>
+            <div class="logo-name">Acenixy</div>
+            <div class="logo-tag">Point of Sale v2.0</div>
+          </div>
+        </div>
+        <div class="nav-group-label">Operations</div>
+        <div class="nav-item active" onclick="showPanel('checkout', this)">
+          <i class="ti ti-shopping-cart"></i> Checkout
+        </div>
+        <div class="nav-item" onclick="showPanel('inventory', this)">
+          <i class="ti ti-package"></i> Inventory
+        </div>
+        <div class="nav-group-label">Insights</div>
+        <div class="nav-item" onclick="showPanel('analytics', this)">
+          <i class="ti ti-chart-bar"></i> Analytics
+        </div>
+        <div class="nav-group-label">People</div>
+        <div class="nav-item" onclick="showPanel('employees', this)">
+          <i class="ti ti-users"></i> Employees
+        </div>
+        <div class="nav-item" onclick="showPanel('loyalty', this)">
+          <i class="ti ti-star"></i> Loyalty
+        </div>
+        <div class="sidebar-footer">
+          <select class="branch-select" onchange="changeBranch(this)">
+            <option>🏪 Nairobi CBD</option>
+            <option>🏪 Westlands</option>
+            <option>🏪 Mombasa Road</option>
+            <option>🏪 Karen</option>
+          </select>
+          <div class="shift-info">
+            <div style="display: flex; align-items: center; gap: 6px">
+              <div class="shift-dot"></div>
+              <span class="shift-text">Morning shift · Active</span>
+            </div>
+            <span class="shift-text" id="clock">--:--</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- MAIN -->
+      <div class="main">
+        <div class="topbar">
+          <div class="topbar-left">
+            <span class="topbar-title" id="panel-title">Checkout</span>
+          </div>
+          <div class="topbar-right">
+            <span class="pill pill-green"
+              ><i class="ti ti-wifi" style="font-size: 11px"></i> Online</span
+            >
+            <span class="pill pill-mpesa"
+              ><i class="ti ti-device-mobile" style="font-size: 11px"></i>
+              M-Pesa Ready</span
+            >
+            <span class="etr-tag"
+              ><i class="ti ti-certificate" style="font-size: 12px"></i> KRA ETR
+              Active</span
+            >
+            <div class="pill pill-accent" id="topbar-branch">Nairobi CBD</div>
+            <div class="avatar" title="Kamau Mwangi">KM</div>
+          </div>
+        </div>
+
+        <div class="content" id="main-content">
+          <!-- CHECKOUT -->
+          <div id="panel-checkout" class="panel active">
+            <div class="checkout-grid">
+              <div class="products-side">
+                <div class="search-bar">
+                  <i class="ti ti-search"></i
+                  ><input
+                    type="text"
+                    placeholder="Search products or scan barcode…"
+                    id="prod-search"
+                    oninput="filterProducts()"
+                  />
+                </div>
+                <div class="cat-tabs" id="cat-tabs">
+                  <div class="cat-tab active" onclick="filterCat('All', this)">
+                    All
+                  </div>
+                  <div class="cat-tab" onclick="filterCat('Food', this)">
+                    Food
+                  </div>
+                  <div class="cat-tab" onclick="filterCat('Drinks', this)">
+                    Drinks
+                  </div>
+                  <div class="cat-tab" onclick="filterCat('Electronics', this)">
+                    Electronics
+                  </div>
+                  <div
+                    class="cat-tab"
+                    onclick="filterCat('Personal Care', this)"
+                  >
+                    Personal Care
+                  </div>
+                </div>
+                <div class="products-grid" id="products-grid"></div>
+              </div>
+
+              <div class="cart-side">
+                <div class="cart-header">
+                  <span class="cart-title"
+                    ><i
+                      class="ti ti-shopping-cart"
+                      style="font-size: 14px; margin-right: 4px"
+                    ></i
+                    >Current Sale</span
+                  >
+                  <span class="pill pill-accent" id="cart-count">0 items</span>
+                </div>
+                <div class="cart-body" id="cart-body">
+                  <div class="cart-empty">
+                    <i class="ti ti-shopping-cart-off"></i>Tap products to add
+                    them
+                  </div>
+                </div>
+                <div class="cart-footer">
+                  <div
+                    id="loyalty-bar"
+                    style="display: none"
+                    class="loyalty-bar"
+                  >
+                    <span class="loyalty-info"
+                      ><i class="ti ti-star" style="font-size: 13px"></i
+                      ><span id="loyalty-name">Jane M.</span> · Loyalty
+                      applied</span
+                    >
+                    <span class="loyalty-pts" id="loyalty-pts">480 pts</span>
+                  </div>
+                  <div class="totals-row">
+                    <span>Subtotal</span><span id="sub">KSh 0</span>
+                  </div>
+                  <div class="totals-row">
+                    <span>VAT (16%)</span><span id="vat">KSh 0</span>
+                  </div>
+                  <div
+                    class="totals-row discount"
+                    id="disc-row"
+                    style="display: none"
+                  >
+                    <span>Loyalty discount (5%)</span
+                    ><span id="disc">– KSh 0</span>
+                  </div>
+                  <div class="totals-total">
+                    <span>Total</span><span id="total">KSh 0</span>
+                  </div>
+                  <div class="pay-grid">
+                    <button
+                      class="pay-btn mpesa"
+                      onclick="checkout('mpesa', 'M-Pesa')"
+                    >
+                      <i class="ti ti-device-mobile"></i> M-Pesa
+                    </button>
+                    <button class="pay-btn" onclick="checkout('card', 'Card')">
+                      <i class="ti ti-credit-card"></i> Card
+                    </button>
+                    <button class="pay-btn" onclick="checkout('cash', 'Cash')">
+                      <i class="ti ti-cash"></i> Cash
+                    </button>
+                    <button
+                      class="pay-btn"
+                      onclick="toggleLoyalty()"
+                      id="loyalty-btn"
+                    >
+                      <i class="ti ti-star"></i> Loyalty
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- INVENTORY -->
+          <div id="panel-inventory" class="panel">
+            <div class="inv-toolbar">
+              <div class="search-bar" style="flex: 1; margin: 0">
+                <i class="ti ti-search"></i
+                ><input
+                  type="text"
+                  placeholder="Search products…"
+                  oninput="filterInv(this.value)"
+                />
+              </div>
+              <select
+                style="
+                  background: var(--bg3);
+                  border: 1px solid var(--border);
+                  border-radius: var(--radius-sm);
+                  padding: 8px 12px;
+                  color: var(--text);
+                  font-family: var(--font);
+                  font-size: 13px;
+                  outline: none;
+                "
+              >
+                <option>All categories</option>
+                <option>Food</option>
+                <option>Drinks</option>
+                <option>Electronics</option>
+                <option>Personal Care</option>
+              </select>
+              <button class="btn-primary">
+                <i class="ti ti-plus" style="font-size: 14px"></i> Add product
+              </button>
+            </div>
+            <div class="card" style="padding: 0; overflow: hidden">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Product</th>
+                    <th>Category</th>
+                    <th>Price</th>
+                    <th>Stock</th>
+                    <th>Reorder at</th>
+                    <th>Status</th>
+                    <th></th>
+                  </tr>
+                </thead>
+                <tbody id="inv-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- ANALYTICS -->
+          <div id="panel-analytics" class="panel">
+            <div class="metrics-row" id="metrics-row"></div>
+            <div class="charts-row">
+              <div class="chart-card">
+                <div class="chart-title">Weekly revenue (KSh)</div>
+                <div class="legend-row">
+                  <div class="legend-item">
+                    <div class="legend-dot" style="background: #7c6dfa"></div>
+                    Revenue
+                  </div>
+                </div>
+                <div style="position: relative; height: 200px">
+                  <canvas
+                    id="rev-chart"
+                    role="img"
+                    aria-label="Bar chart of weekly revenue"
+                    >Mon 38000, Tue 41000, Wed 36000, Thu 45000, Fri 52000, Sat
+                    61000, Sun 48320.</canvas
+                  >
+                </div>
+              </div>
+              <div class="chart-card">
+                <div class="chart-title">Payment methods</div>
+                <div
+                  class="legend-row"
+                  style="flex-direction: column; gap: 5px"
+                >
+                  <div class="legend-item">
+                    <div class="legend-dot" style="background: #7c6dfa"></div>
+                    M-Pesa 71%
+                  </div>
+                  <div class="legend-item">
+                    <div class="legend-dot" style="background: #22c55e"></div>
+                    Card 18%
+                  </div>
+                  <div class="legend-item">
+                    <div class="legend-dot" style="background: #4b4b7a"></div>
+                    Cash 11%
+                  </div>
+                </div>
+                <div style="position: relative; height: 200px">
+                  <canvas
+                    id="pay-chart"
+                    role="img"
+                    aria-label="Doughnut showing M-Pesa 71%, Card 18%, Cash 11%"
+                    >M-Pesa 71%, Card 18%, Cash 11%.</canvas
+                  >
+                </div>
+              </div>
+            </div>
+            <div style="margin-top: 14px">
+              <div class="chart-card">
+                <div class="chart-title">Top selling products today</div>
+                <div style="position: relative; height: 160px">
+                  <canvas
+                    id="top-chart"
+                    role="img"
+                    aria-label="Horizontal bar chart of top products"
+                    >Unga Pembe 42, Sukari 35, Soda Coke 30, Bread Supa Loaf 28,
+                    Eggs Tray 24.</canvas
+                  >
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- EMPLOYEES -->
+          <div id="panel-employees" class="panel">
+            <div
+              style="
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                margin-bottom: 16px;
+              "
+            >
+              <span style="font-size: 13px; color: var(--text2)"
+                >Morning shift ·
+                <span style="color: var(--green)"
+                  >6 staff clocked in</span
+                ></span
+              >
+              <button class="btn-primary">
+                <i class="ti ti-plus" style="font-size: 14px"></i> Add employee
+              </button>
+            </div>
+            <div class="emp-grid" id="emp-grid"></div>
+          </div>
+
+          <!-- LOYALTY -->
+          <div id="panel-loyalty" class="panel">
+            <div class="loyalty-search-row">
+              <input
+                type="text"
+                placeholder="Search by name or phone number…"
+                oninput="filterCustomers(this.value)"
+              />
+              <button class="btn-primary">
+                <i class="ti ti-user-plus" style="font-size: 14px"></i> New
+                customer
+              </button>
+            </div>
+            <div class="customers-grid" id="customers-grid"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- RECEIPT MODAL -->
+    <div
+      class="modal-overlay"
+      id="receipt-modal"
+      style="display: none"
+      onclick="closeReceipt(event)"
+    >
+      <div class="receipt" onclick="event.stopPropagation()">
+        <div class="receipt-header">
+          <div class="receipt-logo">✦ Acenixy POS</div>
+          <div class="receipt-sub" id="r-branch">Nairobi CBD Branch</div>
+          <div style="font-size: 10px; color: var(--text3); margin-top: 3px">
+            P.O. Box 12345-00100, Nairobi · Tel: +254 700 000 000
+          </div>
+          <div class="receipt-meta" id="r-meta">Receipt #0000 · --:--</div>
+        </div>
+        <div class="receipt-body">
+          <div id="r-items"></div>
+          <hr class="receipt-divider" />
+          <div class="receipt-total-row">
+            <span>Subtotal (excl. VAT)</span
+            ><span id="r-sub" style="font-family: var(--mono)">KSh 0</span>
+          </div>
+          <div class="receipt-total-row" style="color: var(--text2)">
+            <span
+              >VAT
+              <span style="font-family: var(--mono); font-size: 10px"
+                >(16% — Standard Rated)</span
+              ></span
+            >
+            <span id="r-vat" style="font-family: var(--mono)">KSh 0</span>
+          </div>
+          <div
+            class="receipt-total-row"
+            id="r-disc-row"
+            style="display: none; color: var(--green)"
+          >
+            <span>Loyalty discount</span
+            ><span id="r-disc" style="font-family: var(--mono)">– KSh 0</span>
+          </div>
+          <div class="receipt-grand">
+            <span>Total (incl. VAT)</span><span id="r-total">KSh 0</span>
+          </div>
+          <div class="receipt-payment">
+            <span style="color: var(--text2)">Paid via</span>
+            <span
+              id="r-method"
+              style="font-weight: 600; font-family: var(--mono)"
+              >M-Pesa</span
+            >
+          </div>
+
+          <!-- KRA ETR STAMP -->
+          <div class="kra-stamp">
+            <div class="kra-stamp-title">
+              <div class="kra-logo">
+                <i class="ti ti-certificate" style="font-size: 14px"></i> KRA
+                ETR RECEIPT
+              </div>
+              <div class="kra-verified">
+                <i class="ti ti-check" style="font-size: 10px"></i> Verified
+              </div>
+            </div>
+            <div class="kra-rows">
+              <div class="kra-row">
+                <span>Taxpayer PIN</span><strong id="r-pin">P051234567X</strong>
+              </div>
+              <div class="kra-row">
+                <span>VAT Registration</span><strong>VAT/001/2019/01</strong>
+              </div>
+              <div class="kra-row">
+                <span>ETR Serial No.</span
+                ><strong id="r-etr-serial">ETR2024-KRA-00842</strong>
+              </div>
+              <div class="kra-row">
+                <span>Control Unit ID</span><strong>CU-NBI-00391-A</strong>
+              </div>
+              <div class="kra-row">
+                <span>Fiscal Receipt No.</span
+                ><strong id="r-fiscal">FRN-0000000000</strong>
+              </div>
+              <div class="kra-row">
+                <span>Date &amp; Time</span><strong id="r-kra-time">--</strong>
+              </div>
+            </div>
+            <div class="kra-bar" style="margin-top: 10px">
+              <i class="ti ti-shield-check" style="font-size: 13px"></i>
+              <span
+                >This is a KRA-compliant fiscal tax receipt. Verify at
+                <strong>itax.kra.go.ke</strong></span
+              >
+            </div>
+            <div class="kra-qr">
+              <div class="qr-box" id="r-qr-box">
+                <!-- QR SVG rendered by JS -->
+              </div>
+              <div class="kra-qr-info">
+                <strong>Scan to verify on iTax</strong>
+                Unique receipt hash confirming<br />
+                this transaction was recorded<br />
+                with KRA's control unit.<br />
+                <span
+                  id="r-hash"
+                  style="
+                    font-family: var(--mono);
+                    font-size: 9px;
+                    color: var(--text3);
+                  "
+                  >HASH: --</span
+                >
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="receipt-footer">
+          Buyer is advised to request a KRA ETR receipt for all transactions.<br />
+          Report non-compliance: <strong>0800 720 469</strong> (Toll Free)<br />
+          Thank you for shopping with <strong>Acenixy POS</strong>
+        </div>
+        <div class="receipt-actions">
+          <button class="btn-outline" onclick="closeModal()">
+            <i class="ti ti-x" style="font-size: 14px"></i> Close
+          </button>
+          <button class="btn-accent" onclick="printReceipt()">
+            <i class="ti ti-printer" style="font-size: 14px"></i> Print ETR
+            Receipt
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- TOAST -->
+    <div class="toast" id="toast">
+      <i class="ti ti-check"></i><span id="toast-msg">Done</span>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+    <script>
+      // DATA
+      const products = [
+        {
+          id: 1,
+          name: "Unga Pembe 2kg",
+          cat: "Food",
+          price: 180,
+          stock: 42,
+          reorder: 10,
+          emoji: "🌾",
+        },
+        {
+          id: 2,
+          name: "Sukari 1kg",
+          cat: "Food",
+          price: 130,
+          stock: 35,
+          reorder: 10,
+          emoji: "🍬",
+        },
+        {
+          id: 3,
+          name: "Maziwa Fresh 500ml",
+          cat: "Drinks",
+          price: 65,
+          stock: 8,
+          reorder: 15,
+          emoji: "🥛",
+        },
+        {
+          id: 4,
+          name: "Juice Delmonte 1L",
+          cat: "Drinks",
+          price: 120,
+          stock: 24,
+          reorder: 12,
+          emoji: "🧃",
+        },
+        {
+          id: 5,
+          name: "Soda Coke 500ml",
+          cat: "Drinks",
+          price: 70,
+          stock: 60,
+          reorder: 20,
+          emoji: "🥤",
+        },
+        {
+          id: 6,
+          name: "Earphones Basic",
+          cat: "Electronics",
+          price: 850,
+          stock: 14,
+          reorder: 5,
+          emoji: "🎧",
+        },
+        {
+          id: 7,
+          name: "USB Charger",
+          cat: "Electronics",
+          price: 650,
+          stock: 3,
+          reorder: 5,
+          emoji: "🔌",
+        },
+        {
+          id: 8,
+          name: "Shampoo Dove 400ml",
+          cat: "Personal Care",
+          price: 320,
+          stock: 18,
+          reorder: 8,
+          emoji: "🧴",
+        },
+        {
+          id: 9,
+          name: "Soap Geisha 3pk",
+          cat: "Personal Care",
+          price: 95,
+          stock: 50,
+          reorder: 20,
+          emoji: "🧼",
+        },
+        {
+          id: 10,
+          name: "Bread Supa Loaf",
+          cat: "Food",
+          price: 65,
+          stock: 12,
+          reorder: 15,
+          emoji: "🍞",
+        },
+        {
+          id: 11,
+          name: "Eggs Tray 30",
+          cat: "Food",
+          price: 450,
+          stock: 7,
+          reorder: 5,
+          emoji: "🥚",
+        },
+        {
+          id: 12,
+          name: "Cooking Oil 2L",
+          cat: "Food",
+          price: 380,
+          stock: 22,
+          reorder: 8,
+          emoji: "🫙",
+        },
+      ];
+
+      const employees = [
+        {
+          name: "Kamau Mwangi",
+          role: "Cashier",
+          sales: 14820,
+          txn: 42,
+          hrs: 6.5,
+          in: true,
+          initials: "KM",
+          color: "#7c6dfa",
+        },
+        {
+          name: "Amina Odhiambo",
+          role: "Supervisor",
+          sales: 21400,
+          txn: 61,
+          hrs: 7.0,
+          in: true,
+          initials: "AO",
+          color: "#22c55e",
+        },
+        {
+          name: "Brian Otieno",
+          role: "Cashier",
+          sales: 8900,
+          txn: 25,
+          hrs: 4.5,
+          in: true,
+          initials: "BO",
+          color: "#f59e0b",
+        },
+        {
+          name: "Rehema Wanjiku",
+          role: "Stock clerk",
+          sales: 0,
+          txn: 0,
+          hrs: 7.0,
+          in: true,
+          initials: "RW",
+          color: "#0ea5e9",
+        },
+        {
+          name: "Dennis Kipchoge",
+          role: "Cashier",
+          sales: 3200,
+          txn: 9,
+          hrs: 2.0,
+          in: false,
+          initials: "DK",
+          color: "#ef4444",
+        },
+        {
+          name: "Lydia Achieng",
+          role: "Cashier",
+          sales: 11400,
+          txn: 32,
+          hrs: 6.0,
+          in: true,
+          initials: "LA",
+          color: "#ec4899",
+        },
+      ];
+
+      const customers = [
+        {
+          name: "Jane Muthoni",
+          phone: "0712 345 678",
+          pts: 480,
+          tier: "Silver",
+          visits: 24,
+          since: "Jan 2024",
+        },
+        {
+          name: "Peter Omollo",
+          phone: "0723 456 789",
+          pts: 1250,
+          tier: "Gold",
+          visits: 67,
+          since: "Mar 2023",
+        },
+        {
+          name: "Fatuma Hassan",
+          phone: "0733 567 890",
+          pts: 95,
+          tier: "Bronze",
+          visits: 7,
+          since: "Nov 2024",
+        },
+        {
+          name: "George Kamau",
+          phone: "0745 678 901",
+          pts: 2100,
+          tier: "Platinum",
+          visits: 102,
+          since: "Jun 2022",
+        },
+      ];
+
+      const tierStyle = {
+        Bronze: { bg: "rgba(245,158,11,0.12)", col: "#f59e0b" },
+        Silver: { bg: "rgba(148,163,184,0.12)", col: "#94a3b8" },
+        Gold: { bg: "rgba(234,179,8,0.12)", col: "#eab308" },
+        Platinum: { bg: "rgba(124,109,250,0.12)", col: "#9d91fb" },
+      };
+
+      let cart = {};
+      let loyaltyOn = false;
+      let activeCat = "All";
+      let lastPayMethod = "M-Pesa";
+      let receiptNo = 1000;
+      let chartsInited = false;
+
+      // CLOCK
+      function updateClock() {
+        const now = new Date();
+        document.getElementById("clock").textContent = now.toLocaleTimeString(
+          "en-KE",
+          { hour: "2-digit", minute: "2-digit" },
+        );
+      }
+      updateClock();
+      setInterval(updateClock, 10000);
+
+      // NAV
+      function showPanel(id, el) {
+        document
+          .querySelectorAll(".panel")
+          .forEach((p) => p.classList.remove("active"));
+        document
+          .querySelectorAll(".nav-item")
+          .forEach((n) => n.classList.remove("active"));
+        document.getElementById("panel-" + id).classList.add("active");
+        el.classList.add("active");
+        const titles = {
+          checkout: "Checkout",
+          inventory: "Inventory",
+          analytics: "Analytics",
+          employees: "Employees",
+          loyalty: "Loyalty",
+        };
+        document.getElementById("panel-title").textContent = titles[id];
+        if (id === "analytics") initCharts();
+        if (id === "inventory") renderInventory(products);
+        if (id === "employees") renderEmployees();
+        if (id === "loyalty") renderCustomers(customers);
+      }
+
+      function changeBranch(sel) {
+        const name = sel.value.replace("🏪 ", "");
+        document.getElementById("topbar-branch").textContent = name;
+      }
+
+      // PRODUCTS
+      function renderProducts(list) {
+        const g = document.getElementById("products-grid");
+        g.innerHTML = list
+          .map(
+            (p) => `
+    <div class="prod-card" onclick="addToCart(${p.id})" role="button" tabindex="0" aria-label="Add ${p.name}">
+      ${p.stock <= p.reorder ? '<div class="low-stock-badge" title="Low stock"></div>' : ""}
+      <div class="prod-emoji">${p.emoji}</div>
+      <div class="prod-name">${p.name}</div>
+      <div class="prod-price">KSh ${p.price.toLocaleString()}</div>
+      <div class="prod-stock">${p.stock} in stock</div>
+    </div>`,
+          )
+          .join("");
+      }
+
+      function filterCat(cat, el) {
+        activeCat = cat;
+        document
+          .querySelectorAll(".cat-tab")
+          .forEach((t) => t.classList.remove("active"));
+        el.classList.add("active");
+        applyFilter();
+      }
+
+      function filterProducts() {
+        applyFilter();
+      }
+
+      function applyFilter() {
+        const q = document.getElementById("prod-search").value.toLowerCase();
+        let list = products;
+        if (activeCat !== "All") list = list.filter((p) => p.cat === activeCat);
+        if (q) list = list.filter((p) => p.name.toLowerCase().includes(q));
+        renderProducts(list);
+      }
+
+      // CART
+      function addToCart(id) {
+        cart[id] = (cart[id] || 0) + 1;
+        renderCart();
+      }
+
+      function changeQty(id, d) {
+        cart[id] = (cart[id] || 0) + d;
+        if (cart[id] <= 0) delete cart[id];
+        renderCart();
+      }
+
+      function renderCart() {
+        const keys = Object.keys(cart);
+        const body = document.getElementById("cart-body");
+        if (!keys.length) {
+          body.innerHTML =
+            '<div class="cart-empty"><i class="ti ti-shopping-cart-off"></i>Tap products to add them</div>';
+          document.getElementById("cart-count").textContent = "0 items";
+          updateTotals();
+          return;
+        }
+        body.innerHTML = keys
+          .map((id) => {
+            const p = products.find((x) => x.id == id);
+            return `<div class="cart-item">
+      <span class="ci-emoji">${p.emoji}</span>
+      <span class="ci-name">${p.name}</span>
+      <button class="qty-btn" onclick="changeQty(${id},-1)" aria-label="Remove one">−</button>
+      <span class="qty-num">${cart[id]}</span>
+      <button class="qty-btn" onclick="changeQty(${id},1)" aria-label="Add one">+</button>
+      <span class="ci-price">KSh ${(p.price * cart[id]).toLocaleString()}</span>
+    </div>`;
+          })
+          .join("");
+        const total = keys.length;
+        document.getElementById("cart-count").textContent =
+          total + " item" + (total > 1 ? "s" : "");
+        updateTotals();
+      }
+
+      function updateTotals() {
+        const sub = Object.keys(cart).reduce(
+          (s, id) => s + products.find((x) => x.id == id).price * cart[id],
+          0,
+        );
+        const vat = Math.round(sub * 0.16);
+        const disc = loyaltyOn ? Math.round(sub * 0.05) : 0;
+        const total = sub + vat - disc;
+        document.getElementById("sub").textContent =
+          "KSh " + sub.toLocaleString();
+        document.getElementById("vat").textContent =
+          "KSh " + vat.toLocaleString();
+        document.getElementById("total").textContent =
+          "KSh " + total.toLocaleString();
+        const dr = document.getElementById("disc-row");
+        dr.style.display = loyaltyOn && sub > 0 ? "flex" : "none";
+        document.getElementById("disc").textContent =
+          "– KSh " + disc.toLocaleString();
+      }
+
+      function toggleLoyalty() {
+        loyaltyOn = !loyaltyOn;
+        document.getElementById("loyalty-bar").style.display = loyaltyOn
+          ? "flex"
+          : "none";
+        const btn = document.getElementById("loyalty-btn");
+        btn.style.background = loyaltyOn ? "var(--accent-bg)" : "";
+        btn.style.color = loyaltyOn ? "var(--accent2)" : "";
+        btn.style.borderColor = loyaltyOn ? "var(--accent)" : "";
+        updateTotals();
+      }
+
+      function checkout(method, label) {
+        if (!Object.keys(cart).length) {
+          showToast("Add items to cart first", true);
+          return;
+        }
+        lastPayMethod = label;
+        showReceiptModal(method);
+      }
+
+      // RECEIPT MODAL
+      function genHash(seed) {
+        let h = 0;
+        for (let i = 0; i < seed.length; i++) {
+          h = (h << 5) - h + seed.charCodeAt(i);
+          h |= 0;
+        }
+        const hex = (Math.abs(h) >>> 0)
+          .toString(16)
+          .toUpperCase()
+          .padStart(8, "0");
+        return hex.match(/.{1,4}/g).join("-");
+      }
+
+      function genQRSVG(data) {
+        // Mini pixel art QR-like pattern seeded from data string
+        const seed = data.split("").reduce((a, c) => a + c.charCodeAt(0), 0);
+        const size = 9;
+        const cell = 4;
+        let cells = [];
+        // Fixed position detection squares (top-left, top-right, bottom-left)
+        const fixed = new Set();
+        [
+          [0, 0],
+          [0, 1],
+          [0, 2],
+          [0, 3],
+          [0, 4],
+          [0, 5],
+          [0, 6],
+          [1, 0],
+          [1, 6],
+          [2, 0],
+          [2, 2],
+          [2, 3],
+          [2, 4],
+          [2, 6],
+          [3, 0],
+          [3, 2],
+          [3, 3],
+          [3, 4],
+          [3, 6],
+          [4, 0],
+          [4, 2],
+          [4, 3],
+          [4, 4],
+          [4, 6],
+          [5, 0],
+          [5, 6],
+          [6, 0],
+          [6, 1],
+          [6, 2],
+          [6, 3],
+          [6, 4],
+          [6, 5],
+          [6, 6],
+        ].forEach(([r, c]) => fixed.add(r + "," + c));
+        [
+          [0, 2],
+          [1, 2],
+          [2, 2],
+          [0, size - 3],
+          [0, size - 4],
+          [0, size - 5],
+          [1, size - 3],
+          [2, size - 3],
+          [2, size - 4],
+          [2, size - 5],
+          [size - 3, 0],
+          [size - 4, 0],
+          [size - 5, 0],
+          [size - 3, 2],
+          [size - 4, 2],
+          [size - 5, 2],
+          [size - 3, 1],
+        ].forEach(([r, c]) => fixed.add(r + "," + c));
+        let rng = seed;
+        const next = () => {
+          rng = (rng * 1664525 + 1013904223) & 0xffffffff;
+          return (rng >>> 0) / 0xffffffff;
+        };
+        let svg = `<svg viewBox="0 0 ${size * cell} ${size * cell}" xmlns="http://www.w3.org/2000/svg">`;
+        svg += `<rect width="${size * cell}" height="${size * cell}" fill="#1d1d23"/>`;
+        for (let r = 0; r < size; r++)
+          for (let c = 0; c < size; c++) {
+            const key = r + "," + c;
+            const on = fixed.has(key) ? true : next() > 0.45;
+            if (on)
+              svg += `<rect x="${c * cell}" y="${r * cell}" width="${cell}" height="${cell}" fill="#22c55e"/>`;
+          }
+        svg += "</svg>";
+        return svg;
+      }
+
+      function showReceiptModal(method) {
+        receiptNo++;
+        const keys = Object.keys(cart);
+        const sub = keys.reduce(
+          (s, id) => s + products.find((x) => x.id == id).price * cart[id],
+          0,
+        );
+        const vat = Math.round(sub * 0.16);
+        const disc = loyaltyOn ? Math.round(sub * 0.05) : 0;
+        const total = sub + vat - disc;
+        const now = new Date();
+        const branch = document.getElementById("topbar-branch").textContent;
+        const fiscalNo =
+          "FRN-" + String(receiptNo * 7 + 1000000000).padStart(10, "0");
+        const etrSerial =
+          "ETR2024-KRA-" + String(receiptNo + 841).padStart(5, "0");
+        const hashSeed = `${receiptNo}${total}${now.getTime()}`;
+        const hash = genHash(hashSeed);
+
+        document.getElementById("r-branch").textContent = branch + " Branch";
+        document.getElementById("r-meta").textContent =
+          `Receipt #${receiptNo} · ${now.toLocaleTimeString("en-KE", { hour: "2-digit", minute: "2-digit" })} · ${now.toLocaleDateString("en-KE")}`;
+        document.getElementById("r-items").innerHTML = keys
+          .map((id) => {
+            const p = products.find((x) => x.id == id);
+            const lineVAT = Math.round((p.price * cart[id] * 0.16) / 1.16);
+            return `<div class="receipt-item">
+      <span>${p.emoji} ${p.name} ×${cart[id]}</span>
+      <span>KSh ${(p.price * cart[id]).toLocaleString()}</span>
+    </div>`;
+          })
+          .join("");
+        document.getElementById("r-sub").textContent =
+          "KSh " + sub.toLocaleString();
+        document.getElementById("r-vat").textContent =
+          "KSh " + vat.toLocaleString();
+        document.getElementById("r-disc-row").style.display = loyaltyOn
+          ? "flex"
+          : "none";
+        document.getElementById("r-disc").textContent =
+          "– KSh " + disc.toLocaleString();
+        document.getElementById("r-total").textContent =
+          "KSh " + total.toLocaleString();
+        const ml = { mpesa: "M-Pesa ✓", card: "Visa Card ✓", cash: "Cash ✓" };
+        document.getElementById("r-method").textContent = ml[method];
+
+        // KRA fields
+        document.getElementById("r-fiscal").textContent = fiscalNo;
+        document.getElementById("r-etr-serial").textContent = etrSerial;
+        document.getElementById("r-kra-time").textContent =
+          now.toLocaleString("en-KE");
+        document.getElementById("r-hash").textContent = "HASH: " + hash;
+        document.getElementById("r-qr-box").innerHTML = genQRSVG(hashSeed);
+
+        document.getElementById("receipt-modal").style.display = "flex";
+      }
+
+      function closeReceipt(e) {
+        if (e.target === document.getElementById("receipt-modal")) closeModal();
+      }
+      function closeModal() {
+        document.getElementById("receipt-modal").style.display = "none";
+        cart = {};
+        loyaltyOn = false;
+        document.getElementById("loyalty-bar").style.display = "none";
+        const btn = document.getElementById("loyalty-btn");
+        btn.style.background = "";
+        btn.style.color = "";
+        btn.style.borderColor = "";
+        renderCart();
+      }
+      function printReceipt() {
+        showToast("KRA ETR receipt sent to printer ✓");
+        closeModal();
+      }
+
+      // INVENTORY
+      function renderInventory(list) {
+        document.getElementById("inv-tbody").innerHTML = list
+          .map((p) => {
+            let cls, label;
+            if (p.stock <= 3) {
+              cls = "pill-crit";
+              label = "Critical";
+            } else if (p.stock <= p.reorder) {
+              cls = "pill-low";
+              label = "Low stock";
+            } else {
+              cls = "pill-in";
+              label = "In stock";
+            }
+            return `<tr>
+      <td>${p.emoji} ${p.name}</td>
+      <td style="color:var(--text2)">${p.cat}</td>
+      <td style="font-family:var(--mono)">KSh ${p.price.toLocaleString()}</td>
+      <td style="font-family:var(--mono);font-weight:600">${p.stock}</td>
+      <td style="color:var(--text2)">${p.reorder}</td>
+      <td><span class="status-pill ${cls}">${label}</span></td>
+      <td><button style="background:transparent;border:none;color:var(--text3);cursor:pointer;font-size:15px" title="Edit"><i class="ti ti-edit"></i></button></td>
+    </tr>`;
+          })
+          .join("");
+      }
+
+      function filterInv(q) {
+        const list = products.filter((p) =>
+          p.name.toLowerCase().includes(q.toLowerCase()),
+        );
+        renderInventory(list);
+      }
+
+      // ANALYTICS
+      const metrics = [
+        {
+          label: "Today's revenue",
+          value: "KSh 48,320",
+          change: "+12% vs yesterday",
+          up: true,
+        },
+        {
+          label: "Transactions",
+          value: "137",
+          change: "+8 vs yesterday",
+          up: true,
+        },
+        {
+          label: "Avg. basket",
+          value: "KSh 353",
+          change: "–3% vs yesterday",
+          up: false,
+        },
+        {
+          label: "M-Pesa share",
+          value: "71%",
+          change: "+4% vs last week",
+          up: true,
+        },
+      ];
+
+      function renderMetrics() {
+        document.getElementById("metrics-row").innerHTML = metrics
+          .map(
+            (m) => `
+    <div class="metric">
+      <div class="metric-label">${m.label}</div>
+      <div class="metric-value">${m.value}</div>
+      <div class="metric-change ${m.up ? "metric-up" : "metric-down"}">
+        <i class="ti ti-trending-${m.up ? "up" : "down"}" style="font-size:12px"></i> ${m.change}
+      </div>
+    </div>`,
+          )
+          .join("");
+      }
+
+      function initCharts() {
+        renderMetrics();
+        if (chartsInited) return;
+        chartsInited = true;
+        new Chart(document.getElementById("rev-chart"), {
+          type: "bar",
+          data: {
+            labels: ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"],
+            datasets: [
+              {
+                data: [38000, 41000, 36000, 45000, 52000, 61000, 48320],
+                backgroundColor: "#7c6dfa",
+                borderRadius: 5,
+                borderSkipped: false,
+              },
+            ],
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { display: false } },
+            scales: {
+              y: {
+                ticks: {
+                  callback: (v) => "KSh " + Math.round(v / 1000) + "k",
+                  color: "#55556a",
+                  font: { size: 11 },
+                },
+                grid: { color: "rgba(255,255,255,0.05)" },
+                border: { dash: [3, 3] },
+              },
+              x: {
+                ticks: { color: "#55556a", font: { size: 11 } },
+                grid: { display: false },
+              },
+            },
+          },
+        });
+        new Chart(document.getElementById("pay-chart"), {
+          type: "doughnut",
+          data: {
+            labels: ["M-Pesa", "Card", "Cash"],
+            datasets: [
+              {
+                data: [71, 18, 11],
+                backgroundColor: ["#7c6dfa", "#22c55e", "#4b4b7a"],
+                borderWidth: 0,
+                hoverOffset: 4,
+              },
+            ],
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { display: false } },
+            cutout: "68%",
+          },
+        });
+        new Chart(document.getElementById("top-chart"), {
+          type: "bar",
+          data: {
+            labels: [
+              "Unga Pembe 2kg",
+              "Sukari 1kg",
+              "Soda Coke 500ml",
+              "Bread Supa Loaf",
+              "Eggs Tray 30",
+            ],
+            datasets: [
+              {
+                data: [42, 35, 30, 28, 24],
+                backgroundColor: "#7c6dfa",
+                borderRadius: 4,
+                borderSkipped: false,
+              },
+            ],
+          },
+          options: {
+            indexAxis: "y",
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { display: false } },
+            scales: {
+              x: {
+                ticks: { color: "#55556a", font: { size: 11 } },
+                grid: { color: "rgba(255,255,255,0.05)" },
+              },
+              y: {
+                ticks: { color: "#9090a0", font: { size: 11 } },
+                grid: { display: false },
+              },
+            },
+          },
+        });
+      }
+
+      // EMPLOYEES
+      function renderEmployees() {
+        document.getElementById("emp-grid").innerHTML = employees
+          .map(
+            (e) => `
+    <div class="emp-card">
+      <div class="emp-avatar" style="background:${e.color}22;color:${e.color}">${e.initials}</div>
+      <div class="emp-name">${e.name}</div>
+      <div class="emp-role">${e.role}</div>
+      <div class="emp-stats">
+        <div class="emp-stat"><strong>KSh ${e.sales.toLocaleString()}</strong>Sales today</div>
+        <div class="emp-stat"><strong>${e.txn}</strong>Transactions</div>
+      </div>
+      <div class="shift-bar"><div class="shift-fill" style="width:${Math.round((e.hrs / 8) * 100)}%"></div></div>
+      <span class="clock-pill ${e.in ? "clock-in" : "clock-out"}">
+        <i class="ti ti-clock" style="font-size:11px"></i> ${e.in ? "Clocked in" : "Clocked out"} · ${e.hrs}h
+      </span>
+    </div>`,
+          )
+          .join("");
+      }
+
+      // LOYALTY
+      function renderCustomers(list) {
+        const rewards = [
+          { pts: 500, name: "5% discount" },
+          { pts: 1000, name: "Free delivery" },
+          { pts: 2000, name: "10% off" },
+        ];
+        document.getElementById("customers-grid").innerHTML = list
+          .map((c) => {
+            const ts = tierStyle[c.tier];
+            const pct = Math.min(Math.round((c.pts / 2500) * 100), 100);
+            return `<div class="cust-card">
+      <div class="cust-top">
+        <div class="cust-avatar">${c.name
+          .split(" ")
+          .map((x) => x[0])
+          .join("")}</div>
+        <div style="flex:1">
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+            <span class="cust-name">${c.name}</span>
+            <span class="pill" style="background:${ts.bg};color:${ts.col}">${c.tier}</span>
+          </div>
+          <div class="cust-meta">${c.phone} · Since ${c.since} · ${c.visits} visits</div>
+        </div>
+        <div class="cust-pts"><div class="cust-pts-num">${c.pts.toLocaleString()}</div><div class="cust-pts-label">points</div></div>
+      </div>
+      <div class="pts-bar-wrap">
+        <div class="pts-bar-labels"><span>Progress to next tier</span><span>${c.pts} / 2500</span></div>
+        <div class="pts-bar"><div class="pts-bar-fill" style="width:${pct}%"></div></div>
+      </div>
+      <div class="rewards-row">${rewards
+        .map(
+          (r) => `<div class="reward-tile">
+        <div class="reward-pts">${r.pts}</div>
+        <div class="reward-name">${r.name}</div>
+        <button class="redeem-btn" ${c.pts < r.pts ? "disabled" : ""} onclick="redeem('${c.name}','${r.name}')">Redeem</button>
+      </div>`,
+        )
+        .join("")}</div>
+    </div>`;
+          })
+          .join("");
+      }
+
+      function filterCustomers(q) {
+        renderCustomers(
+          customers.filter(
+            (c) =>
+              c.name.toLowerCase().includes(q.toLowerCase()) ||
+              c.phone.includes(q),
+          ),
+        );
+      }
+
+      function redeem(name, reward) {
+        showToast(reward + " redeemed for " + name.split(" ")[0] + " ✓");
+      }
+
+      // TOAST
+      function showToast(msg, err) {
+        const t = document.getElementById("toast");
+        const i = t.querySelector("i");
+        document.getElementById("toast-msg").textContent = msg;
+        t.className = "toast" + (err ? " err" : "");
+        i.className = err ? "ti ti-alert-circle" : "ti ti-check";
+        t.style.display = "flex";
+        clearTimeout(t._to);
+        t._to = setTimeout(() => {
+          t.style.display = "none";
+        }, 3000);
+      }
+
+      // INIT
+      renderProducts(products);
+    </script>
+  </body>
+</html>
